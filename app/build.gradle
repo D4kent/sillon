@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'fr.aymeric.sillon'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'fr.aymeric.sillon'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    // Scanner de code-barres de Google (fenêtre caméra toute faite, pas besoin de permission caméra)
+    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+    // Reconnaissance de texte (OCR) ML Kit, modèle intégré à l'APK : marche hors ligne
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    // FileProvider : pour donner à l'appli Photo un endroit où enregistrer l'image
+    implementation 'androidx.core:core:1.13.1'
+}

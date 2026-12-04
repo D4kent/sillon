@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sillon</title>
+<style>
+  :root{--bg:#141210;--card:#1f1b18;--line:#332c26;--txt:#f3ece4;--mute:#a1958a;--acc:#ff6b35;--acc2:#ffd9a8;--ok:#7bd88f;--bad:#ff6b6b}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+  header h1{font-size:20px;margin:0;flex:1;letter-spacing:.5px}
+  header h1 span{color:var(--acc)}
+  .ib{background:none;border:0;color:var(--txt);font-size:22px;padding:4px 8px}
+  main{padding:16px;padding-bottom:90px}
+  .view{display:none}.view.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--txt);font-size:16px;margin-bottom:10px}
+  .big b{display:block;font-size:16px}.big small{color:var(--mute)}
+  .big .ico{width:46px;height:46px;border-radius:12px;background:#2a231e;display:grid;place-items:center;font-size:24px;flex:none}
+  .big.main{background:linear-gradient(135deg,#ff6b35,#e04e1b);border:0}.big.main small{color:#ffe3d4}.big.main .ico{background:#0002}
+  label{display:block;color:var(--mute);font-size:13px;margin:10px 0 6px}
+  input,select{width:100%;background:#120f0d;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:12px;font-size:16px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:70px;background:#120f0d;border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:9px 6px;font-size:13px}
+  .seg button.on{border-color:var(--acc);color:var(--txt);background:#2a1a12}
+  .btn{display:block;width:100%;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;margin-top:12px}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--txt);font-weight:500}
+  .row{display:flex;gap:12px;align-items:center}
+  .res{display:flex;gap:12px;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+  .res img,.ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#2a231e;flex:none}
+  .res .t{font-weight:600}.res .s{color:var(--mute);font-size:13px}
+  .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#2a231e;color:var(--acc2);margin:4px 4px 0 0}
+  .muted{color:var(--mute)}.small{font-size:13px}
+  .cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#2a231e;margin-bottom:12px}
+  h2{font-size:20px;margin:0 0 4px}h3{font-size:15px;margin:0 0 8px;color:var(--acc2)}
+  .price{font-size:34px;font-weight:700;color:var(--acc)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:7px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:600}
+  tr.hl td{color:var(--acc)}
+  .id{font-family:ui-monospace,monospace;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .id.match{color:var(--ok)}
+  .chip{display:block;width:100%;text-align:left;background:#120f0d;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-family:ui-monospace,monospace}
+  .chip.guess{border-color:var(--acc)}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1a1613;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:0;color:var(--mute);padding:10px 0 12px;font-size:12px}
+  nav button span{display:block;font-size:20px}
+  nav button.on{color:var(--acc)}
+  .toast{position:fixed;left:16px;right:16px;bottom:84px;background:#332c26;color:var(--txt);padding:12px 14px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1}
+  .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:r 0.8s linear infinite;margin:30px auto}
+  @keyframes r{to{transform:rotate(360deg)}}
+  .empty{text-align:center;color:var(--mute);padding:30px 10px}
+  .warn{border-color:#5a3a1e;background:#2a1d12}
+  .total{display:flex;justify-content:space-between;align-items:baseline}
+  .del{background:none;border:0;color:var(--mute);font-size:18px}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib" id="back" style="display:none" onclick="goBack()">←</button>
+  <h1>Sil<span>lon</span></h1>
+  <button class="ib" onclick="show('settings')">⚙︎</button>
+</header>
+
+<main>
+  <!-- ======== ACCUEIL / SCAN ======== -->
+  <section class="view on" id="v-home">
+    <div class="card warn" id="noToken" style="display:none">
+      <b>Jeton Discogs manquant</b>
+      <p class="small muted">Il faut un jeton gratuit pour chercher dans Discogs.</p>
+      <button class="btn" onclick="show('settings')">Ajouter mon jeton</button>
+    </div>
+
+    <button class="big main" onclick="scanBarcode()">
+      <div class="ico">▥</div><div><b>Scanner le code-barres</b><small>Au dos de la pochette</small></div>
+    </button>
+    <button class="big" onclick="photoText()">
+      <div class="ico">📷</div><div><b>Photo du n° de catalogue</b><small>Tranche, dos ou étiquette du disque</small></div>
+    </button>
+    <button class="big" onclick="pickText()">
+      <div class="ico">🖼</div><div><b>Depuis une photo existante</b><small>Choisir dans la galerie</small></div>
+    </button>
+
+    <div class="card">
+      <h3>Saisie manuelle</h3>
+      <div class="seg" id="mode">
+        <button data-m="catno" class="on">N° catalogue</button>
+        <button data-m="matrix">Matrice</button>
+        <button data-m="barcode">Code-barres</button>
+        <button data-m="q">Texte libre</button>
+      </div>
+      <label id="hint">Ex : PCS 7027, 2C 062-04225, 6359 200</label>
+      <input id="q" autocomplete="off" autocapitalize="characters" placeholder="Tape le numéro…" onkeydown="if(event.key==='Enter')search()">
+      <label class="row small"><input type="checkbox" id="vinylOnly" checked style="width:auto"> Vinyles uniquement</label>
+      <button class="btn" onclick="search()">Rechercher</button>
+    </div>
+  </section>
+
+  <!-- ======== LIGNES LUES PAR L'OCR ======== -->
+  <section class="view" id="v-ocr">
+    <h2>Texte détecté</h2>
+    <p class="muted small">Touche la ligne qui correspond au n° de catalogue (en orange : les plus probables).</p>
+    <div id="ocrList"></div>
+    <button class="btn ghost" onclick="photoText()">Reprendre une photo</button>
+  </section>
+
+  <!-- ======== RÉSULTATS ======== -->
+  <section class="view" id="v-results">
+    <h2 id="resTitle">Résultats</h2>
+    <p class="muted small" id="resSub"></p>
+    <div id="resList"></div>
+  </section>
+
+  <!-- ======== FICHE DISQUE ======== -->
+  <section class="view" id="v-detail"><div id="detail"></div></section>
+
+  <!-- ======== COLLECTION ======== -->
+  <section class="view" id="v-coll">
+    <div class="card total"><div><div class="muted small">Valeur estimée</div><div class="price" id="collTotal">0 €</div></div><div class="muted" id="collCount"></div></div>
+    <div id="collList"></div>
+  </section>
+
+  <!-- ======== RÉGLAGES ======== -->
+  <section class="view" id="v-settings">
+    <div class="card">
+      <h3>Jeton Discogs</h3>
+      <p class="small muted">discogs.com → Paramètres → Développeurs → « Générer un nouveau jeton », puis colle-le ici.</p>
+      <input id="tok" placeholder="Colle ton jeton ici" autocomplete="off">
+      <label>Devise</label>
+      <select id="cur"><option>EUR</option><option>USD</option><option>GBP</option><option>CAD</option><option>CHF</option><option>JPY</option></select>
+      <button class="btn" onclick="saveSettings()">Enregistrer</button>
+      <button class="btn ghost" onclick="Android&&Android.openUrl('https://www.discogs.com/settings/developers')">Ouvrir la page Discogs</button>
+    </div>
+    <div class="card small muted">
+      <b style="color:var(--txt)">Prix par état du disque</b><br>
+      Discogs ne donne les prix suggérés (Mint, VG+, VG…) que si ton profil vendeur est rempli :
+      discogs.com → Paramètres → Paramètres vendeur (pas besoin de vendre quoi que ce soit).
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="home" onclick="show('home')"><span>◉</span>Scanner</button>
+  <button data-v="coll" onclick="show('coll')"><span>☰</span>Ma collection</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   Sillon — trouve la valeur d'un vinyle via l'API Discogs
+   ========================================================= */
+const API = 'https://api.discogs.com';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- Stockage local (localStorage = petite mémoire du téléphone, garde les données entre les lancements) ----
+const cfg = {
+  get token(){ return localStorage.getItem('token') || '' },
+  get cur(){ return localStorage.getItem('cur') || 'EUR' },
+};
+const coll = {
+  all(){ try { return JSON.parse(localStorage.getItem('coll') || '[]') } catch(e){ return [] } },
+  save(list){ localStorage.setItem('coll', JSON.stringify(list)) },
+};
+const CONDS = ['Mint (M)','Near Mint (NM or M-)','Very Good Plus (VG+)','Very Good (VG)','Good Plus (G+)','Good (G)','Fair (F)','Poor (P)'];
+const money = (v, c = cfg.cur) => v == null ? '—' : new Intl.NumberFormat('fr-FR', {style:'currency', currency:c, maximumFractionDigits: v < 100 ? 2 : 0}).format(v);
+
+// ---- Navigation entre les écrans (une pile = liste des écrans visités) ----
+let stack = ['home'];
+function show(v, push = true){
+  if (push && stack[stack.length-1] !== v) stack.push(v);
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#back').style.display = stack.length > 1 ? '' : 'none';
+  if (v === 'coll') renderColl();
+  if (v === 'settings'){ $('#tok').value = cfg.token; $('#cur').value = cfg.cur; }
+  if (v === 'home') $('#noToken').style.display = cfg.token ? 'none' : '';
+  window.scrollTo(0, 0);
+}
+// Appelée par le bouton retour d'Android : renvoie 1 si on a pu reculer, 0 pour quitter l'appli
+function goBack(){
+  if (stack.length <= 1) return 0;
+  stack.pop(); show(stack[stack.length-1], false); return 1;
+}
+
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3000); }
+
+function saveSettings(){
+  localStorage.setItem('token', $('#tok').value.trim());
+  localStorage.setItem('cur', $('#cur').value);
+  toast('Réglages enregistrés'); stack = ['home']; show('home', false);
+}
+
+// ---- Requêtes HTTP : passent par le Java (Android.http) et reviennent par onHttp() ----
+const pending = {}; let seq = 0;
+function http(path){
+  return new Promise((resolve, reject) => {
+    const id = 'r' + (++seq); pending[id] = {resolve, reject};
+    const url = path.startsWith('http') ? path : API + path;
+    if (window.Android) Android.http(id, url, cfg.token);
+    else fetch(url, {headers: cfg.token ? {Authorization: 'Discogs token=' + cfg.token} : {}})  // pour tester dans un navigateur
+      .then(r => r.text().then(t => onHttp(id, r.status, t))).catch(e => onHttp(id, 0, '{"message":"' + e + '"}'));
+  });
+}
+window.onHttp = (id, status, body) => {
+  const p = pending[id]; delete pending[id]; if (!p) return;
+  let data = null; try { data = JSON.parse(body) } catch(e){}
+  if (status >= 200 && status < 300) p.resolve(data);
+  else p.reject({status, message: (data && data.message) || 'Erreur ' + status});
+};
+
+// ---- Scan code-barres ----
+function scanBarcode(){
+  if (!window.Android) return toast('Disponible dans l\'appli Android');
+  Android.scanBarcode();
+}
+window.onBarcode = code => {
+  if (!code) return;
+  $('#q').value = code; setMode('barcode'); search();
+};
+window.onScanError = msg => toast(msg);
+
+// ---- Photo + OCR ----
+function photoText(){ if (!window.Android) return toast('Disponible dans l\'appli Android'); Android.photoText(); }
+function pickText(){ if (!window.Android) return toast('Disponible dans l\'appli Android'); Android.pickText(); }
+
+// Note un texte : plus il ressemble à un n° de catalogue (lettres + chiffres courts), plus le score est haut
+function catnoScore(s){
+  const t = s.trim(); if (t.length < 3 || t.length > 24 || !/\d/.test(t)) return 0;
+  let sc = 1;
+  if (/^[A-Z]{1,6}[\s.\-]?\d{2,7}[A-Z]?$/i.test(t)) sc += 4;          // PCS 7027, SHVL-804
+  if (/^\d{1,3}[A-Z]?\s?\d{3}[\s.\-]?\d{2,5}$/i.test(t)) sc += 3;      // 2C 062-04225, 6359 200
+  if (/^[A-Z0-9][A-Z0-9 .\-\/]+$/i.test(t)) sc += 1;
+  if (/(stereo|mono|side|face|made in|℗|©|\d{4}\s*$)/i.test(t)) sc -= 2;
+  if (/^\d{12,13}$/.test(t)) sc += 2;                                   // ressemble à un code-barres
+  return sc;
+}
+window.onText = json => {
+  if (json == null) return;
+  const lines = [...new Set(JSON.parse(json).map(s => s.trim()).filter(Boolean))];
+  if (!lines.length) return toast('Aucun texte trouvé, essaie avec plus de lumière');
+  const scored = lines.map(l => ({l, s: catnoScore(l)})).sort((a, b) => b.s - a.s);
+  $('#ocrList').innerHTML = scored.map(x =>
+    `<button class="chip ${x.s >= 4 ? 'guess' : ''}" data-l="${esc(x.l)}">${esc(x.l)}</button>`).join('');
+  $('#ocrList').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const v = b.dataset.l;
+    $('#q').value = v; setMode(/^\d{12,13}$/.test(v.replace(/\s/g,'')) ? 'barcode' : 'catno'); search();
+  });
+  show('ocr');
+};
+
+// ---- Mode de recherche ----
+let mode = 'catno';
+const HINTS = {
+  catno: 'Ex : PCS 7027, 2C 062-04225, 6359 200',
+  matrix: 'Gravure dans la zone lisse près de l\'étiquette (ex : YEX 749-1)',
+  barcode: '12 ou 13 chiffres sous le code-barres',
+  q: 'Artiste, titre, label…',
+};
+function setMode(m){
+  mode = m;
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#hint').textContent = HINTS[m];
+}
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+
+// ---- Recherche Discogs ----
+let lastQuery = '';
+async function search(){
+  const q = $('#q').value.trim();
+  if (!q) return toast('Tape un numéro d\'abord');
+  if (!cfg.token) { toast('Ajoute ton jeton Discogs'); return show('settings'); }
+  lastQuery = q;
+  $('#resTitle').textContent = q; $('#resSub').textContent = '';
+  $('#resList').innerHTML = '<div class="spin"></div>';
+  show('results');
+
+  // On essaie plusieurs variantes, de la plus précise à la plus large, jusqu'à trouver quelque chose
+  const base = 'type=release&per_page=50' + ($('#vinylOnly').checked ? '&format=Vinyl' : '');
+  const enc = encodeURIComponent;
+  const tries = [];
+  if (mode === 'barcode'){ const d = q.replace(/\D/g, ''); tries.push(`barcode=${enc(d)}`, `q=${enc(d)}`); }
+  else if (mode === 'catno'){
+    tries.push(`catno=${enc(q)}`);
+    const noSpace = q.replace(/[\s.\-]/g, '');
+    if (noSpace !== q) tries.push(`catno=${enc(noSpace)}`);
+    tries.push(`q=${enc(q)}`);
+  }
+  else if (mode === 'matrix'){ tries.push(`q=${enc(q)}`, `q=${enc(q.replace(/[\s\-]/g, ''))}`); }
+  else tries.push(`q=${enc(q)}`);
+
+  try {
+    let results = [], used = '';
+    for (const t of tries){
+      const r = await http(`/database/search?${base}&${t}`);
+      if (r.results && r.results.length){ results = r.results; used = t.split('=')[0]; break; }
+    }
+    renderResults(results, used);
+  } catch(e){
+    $('#resList').innerHTML = `<div class="empty">${e.status === 401 ? 'Jeton Discogs invalide. Vérifie-le dans les réglages ⚙︎' : esc(e.message)}</div>`;
+  }
+}
+
+function renderResults(list, used){
+  if (!list.length){
+    $('#resList').innerHTML = `<div class="empty">Aucun pressage trouvé.<br><br>Essaie un autre mode (n° catalogue, code-barres) ou décoche « Vinyles uniquement ».</div>`;
+    return;
+  }
+  $('#resSub').textContent = `${list.length} pressage${list.length > 1 ? 's' : ''} — choisis celui qui correspond à ton disque (pays, année, label)`
+    + (used === 'q' && mode !== 'q' ? ' · recherche élargie' : '');
+  $('#resList').innerHTML = list.map(r => {
+    const fmt = (r.format || []).slice(0, 3).join(', ');
+    return `<div class="res" data-id="${r.id}">
+      ${r.thumb ? `<img src="${esc(r.thumb)}" loading="lazy">` : '<div class="ph"></div>'}
+      <div style="min-width:0">
+        <div class="t">${esc(r.title)}</div>
+        <div class="s">${esc((r.label || [])[0] || '')} · ${esc(r.catno || '')}</div>
+        <div>${r.country ? `<span class="pill">${esc(r.country)}</span>` : ''}${r.year ? `<span class="pill">${esc(r.year)}</span>` : ''}${fmt ? `<span class="pill">${esc(fmt)}</span>` : ''}</div>
+      </div></div>`;
+  }).join('');
+  $('#resList').querySelectorAll('.res').forEach(el => el.onclick = () => openRelease(el.dataset.id));
+}
+
+// ---- Fiche d'un pressage + prix ----
+let current = null;
+async function openRelease(id){
+  $('#detail').innerHTML = '<div class="spin"></div>';
+  show('detail');
+  try {
+    // Promise.allSettled lance les 3 requêtes en même temps et attend qu'elles soient toutes finies
+    const [rel, stats, sugg] = await Promise.allSettled([
+      http(`/releases/${id}?curr_abbr=${cfg.cur}`),
+      http(`/marketplace/stats/${id}?curr_abbr=${cfg.cur}`),
+      http(`/marketplace/price_suggestions/${id}`),
+    ]);
+    if (rel.status !== 'fulfilled') throw rel.reason;
+    current = {
+      r: rel.value,
+      stats: stats.status === 'fulfilled' ? stats.value : null,
+      sugg: sugg.status === 'fulfilled' && sugg.value && Object.keys(sugg.value).length ? sugg.value : null,
+      cond: localStorage.getItem('cond') || 'Very Good Plus (VG+)',
+    };
+    renderDetail();
+  } catch(e){
+    $('#detail').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+// Valeur estimée : prix suggéré pour l'état choisi, sinon le prix le plus bas en vente
+function estimate(c = current){
+  if (c.sugg && c.sugg[c.cond]) return {v: c.sugg[c.cond].value, cur: c.sugg[c.cond].currency, src: 'Prix suggéré Discogs · ' + c.cond};
+  const lp = c.stats && c.stats.lowest_price;
+  if (lp && lp.value != null) return {v: lp.value, cur: lp.currency, src: 'Prix le plus bas actuellement en vente'};
+  if (c.r.lowest_price != null) return {v: c.r.lowest_price, cur: cfg.cur, src: 'Prix le plus bas actuellement en vente'};
+  return {v: null, cur: cfg.cur, src: 'Aucun exemplaire en vente en ce moment'};
+}
+
+function renderDetail(){
+  const {r, stats, sugg} = current;
+  const img = (r.images || [])[0];
+  const artist = (r.artists_sort || (r.artists || []).map(a => a.name).join(', ')).replace(/\s\(\d+\)/g, '');
+  const lab = (r.labels || [])[0] || {};
+  const fmt = (r.formats || []).map(f => [f.name, ...(f.descriptions || [])].join(' ')).join(' · ');
+  const est = estimate();
+  const norm = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const qn = norm(lastQuery);
+  const ids = (r.identifiers || []).filter(i => /matrix|runout|barcode|label code|rights/i.test(i.type));
+  const have = r.community?.have, want = r.community?.want;
+
+  $('#detail').innerHTML = `
+    ${img ? `<img class="cover" src="${esc(img.uri)}">` : ''}
+    <h2>${esc(r.title)}</h2>
+    <div class="muted">${esc(artist)}</div>
+    <div style="margin:6px 0 14px">
+      ${r.country ? `<span class="pill">${esc(r.country)}</span>` : ''}${r.year ? `<span class="pill">${r.year}</span>` : ''}
+      <span class="pill">${esc(lab.name || '')} ${esc(lab.catno || '')}</span>
+    </div>
+
+    <div class="card">
+      <div class="muted small">Valeur estimée</div>
+      <div class="price">${money(est.v, est.cur)}</div>
+      <div class="muted small">${esc(est.src)}</div>
+      ${sugg ? `<label>État de ton disque</label>
+        <select id="cond">${CONDS.filter(c => sugg[c]).map(c => `<option ${c === current.cond ? 'selected' : ''}>${c}</option>`).join('')}</select>` : ''}
+    </div>
+
+    <div class="card">
+      <h3>Marché Discogs</h3>
+      <table>
+        <tr><td>Plus bas en vente</td><td>${money(stats?.lowest_price?.value ?? r.lowest_price, stats?.lowest_price?.currency || cfg.cur)}</td></tr>
+        <tr><td>Exemplaires en vente</td><td>${stats?.num_for_sale ?? r.num_for_sale ?? '—'}</td></tr>
+        <tr><td>Possédé par / Recherché par</td><td>${have ?? '—'} / ${want ?? '—'}</td></tr>
+        ${want && have ? `<tr><td>Demande (recherché ÷ possédé)</td><td>${(want / have).toFixed(2)}</td></tr>` : ''}
+      </table>
+      ${sugg ? `<h3 style="margin-top:14px">Prix suggérés par état</h3><table>
+        ${CONDS.filter(c => sugg[c]).map(c => `<tr class="${c === current.cond ? 'hl' : ''}"><td>${c}</td><td>${money(sugg[c].value, sugg[c].currency)}</td></tr>`).join('')}
+      </table>` : `<p class="small muted">Prix par état indisponibles : remplis tes « Paramètres vendeur » sur Discogs pour les débloquer.</p>`}
+      <button class="btn ghost" onclick="Android&&Android.openUrl('https://www.discogs.com/sell/history/${r.id}')">Historique des ventes</button>
+    </div>
+
+    ${ids.length ? `<div class="card"><h3>Vérifie ton pressage</h3>
+      <p class="small muted">Compare avec les gravures de ton disque (en vert : ce que tu as cherché).</p>
+      ${ids.map(i => `<div class="id ${qn && norm(i.value).includes(qn) ? 'match' : ''}"><span class="muted">${esc(i.type)}${i.description ? ' · ' + esc(i.description) : ''}</span><br>${esc(i.value)}</div>`).join('')}
+    </div>` : ''}
+
+    <div class="card small"><span class="muted">Format :</span> ${esc(fmt)}</div>
+
+    <button class="btn" onclick="addToColl()">＋ Ajouter à ma collection</button>
+    <button class="btn ghost" onclick="Android&&Android.openUrl('${esc(r.uri)}')">Voir sur Discogs</button>
+  `;
+  const sel = $('#cond');
+  if (sel) sel.onchange = () => { current.cond = sel.value; localStorage.setItem('cond', sel.value); renderDetail(); };
+}
+
+// ---- Collection ----
+function addToColl(){
+  const {r} = current, est = estimate(), lab = (r.labels || [])[0] || {};
+  const list = coll.all().filter(x => x.id !== r.id);
+  list.unshift({
+    id: r.id, title: r.title, artist: (r.artists_sort || '').replace(/\s\(\d+\)/g, ''),
+    catno: lab.catno || '', year: r.year, country: r.country,
+    thumb: (r.images || [])[0]?.uri150 || '', value: est.v, cur: est.cur,
+    cond: current.sugg ? current.cond : null, added: Date.now(),
+  });
+  coll.save(list); toast('Ajouté à ta collection');
+}
+function renderColl(){
+  const list = coll.all();
+  const totals = {};
+  list.forEach(x => { if (x.value != null) totals[x.cur] = (totals[x.cur] || 0) + x.value; });
+  $('#collTotal').textContent = Object.keys(totals).length ? Object.entries(totals).map(([c, v]) => money(v, c)).join(' + ') : money(0);
+  $('#collCount').textContent = list.length + ' disque' + (list.length > 1 ? 's' : '');
+  $('#collList').innerHTML = list.length ? list.map(x => `
+    <div class="res" data-id="${x.id}">
+      ${x.thumb ? `<img src="${esc(x.thumb)}" loading="lazy">` : '<div class="ph"></div>'}
+      <div style="flex:1;min-width:0">
+        <div class="t">${esc(x.title)}</div>
+        <div class="s">${esc(x.artist)} · ${esc(x.catno)} · ${esc(x.country || '')} ${x.year || ''}</div>
+        <div class="row" style="justify-content:space-between"><b style="color:var(--acc)">${money(x.value, x.cur)}</b><span class="s">${esc(x.cond ? x.cond.match(/\(([^)]+)\)/)?.[1] || '' : '')}</span></div>
+      </div>
+      <button class="del" data-del="${x.id}">✕</button>
+    </div>`).join('') : '<div class="empty">Ta collection est vide.<br>Scanne un disque puis « Ajouter à ma collection ».</div>';
+  $('#collList').querySelectorAll('.res').forEach(el => el.onclick = e => {
+    if (e.target.dataset.del){
+      e.stopPropagation();
+      coll.save(coll.all().filter(x => String(x.id) !== e.target.dataset.del)); renderColl();
+    } else { lastQuery = ''; openRelease(el.dataset.id); }
+  });
+}
+
+show('home', false);
+</script>
+</body>
+</html>
